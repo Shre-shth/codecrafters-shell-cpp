@@ -11,16 +11,24 @@ int main() {
 
     std::cout << "$ ";
 
-    std::string command;
-    std::getline(std::cin, command);
-    if(command=="exit"){
+    std::string cmd;
+    std::getline(std::cin, cmd);
+    if(cmd=="exit"){
       break;
     }
-    else if(command.substr(0,4)=="echo"){
-      cout<<command.substr(5)<<endl;
+    else if(cmd.substr(0,4)=="echo"){
+      cout<<cmd.substr(5)<<endl;
+    }
+    else if(cmd.substr(0,4)=="type"){
+      if((cmd.substr(5)=="echo" || cmd.substr(5)=="exit")){
+        cout<<cmd.substr(5)<<" is a shell builtin"<<endl;
+      }
+      else{
+        cout<<cmd.substr(5)<<" : not found"<<endl;
+      }
     }
     else{
-      cout << command << ": command not found" << endl;
+      cout << cmd << ": command not found" << endl;
     }
   }
 }
