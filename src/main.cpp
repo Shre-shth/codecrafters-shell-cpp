@@ -20,7 +20,7 @@ int main() {
       cout<<cmd.substr(5)<<endl;
     }
     else if(cmd.substr(0,4)=="type"){
-      if((cmd.substr(5)=="echo" || cmd.substr(5)=="exit")){
+      if((cmd.substr(5)=="echo" || cmd.substr(5)=="exit" || cmd.substr(5)=="type")){
         cout<<cmd.substr(5)<<" is a shell builtin"<<endl;
       }
       else{
