@@ -15,7 +15,10 @@ int main() {
     if(command=="exit"){
       break;
     }
-    std::cerr << command << ": command not found" << std::endl;
+    else if(command.substr(0,4)=="echo"){
+      cout<<command.substr(5)<<endl;
+    }
+    cout << command << ": command not found" << endl;
     cout<<"$ ";
   }
 }
