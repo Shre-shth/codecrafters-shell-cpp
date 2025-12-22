@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 
+using namespace std;
 int main() {
   // Flush after every std::cout / std:cerr
   std::cout << std::unitbuf;
@@ -8,7 +9,10 @@ int main() {
 
   std::cout << "$ ";
 
-  std::string command;
-  std::cin >> command;
-  std::cerr << command << ": command not found" << std::endl;
+  while(true){
+    std::string command;
+    std::cin >> command;
+    std::cerr << command << ": command not found" << std::endl;
+    cout<<"$ ";
+  }
 }
