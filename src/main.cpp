@@ -18,7 +18,8 @@ int main() {
     else if(command.substr(0,4)=="echo"){
       cout<<command.substr(5)<<endl;
     }
-    cout << command << ": command not found" << endl;
+    else
+      cout << command << ": command not found" << endl;
     cout<<"$ ";
   }
 }
