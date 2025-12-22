@@ -24,7 +24,7 @@ int main() {
         cout<<cmd.substr(5)<<" is a shell builtin"<<endl;
       }
       else{
-        cout<<cmd.substr(5)<<" : not found"<<endl;
+        cout<<cmd.substr(5)<<": not found"<<endl;
       }
     }
     else{
