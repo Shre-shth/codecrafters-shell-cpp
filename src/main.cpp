@@ -7,9 +7,11 @@ int main() {
   std::cout << std::unitbuf;
   std::cerr << std::unitbuf;
 
-  std::cout << "$ ";
+  
 
   while(true){
+    std::cout << "$ ";
+
     std::string command;
     std::cin >> command;
     if(command=="exit"){
@@ -20,6 +22,5 @@ int main() {
     }
     else
       cout << command << ": command not found" << endl;
-    cout<<"$ ";
   }
 }
