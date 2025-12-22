@@ -12,6 +12,9 @@ int main() {
   while(true){
     std::string command;
     std::cin >> command;
+    if(command=="exit"){
+      break;
+    }
     std::cerr << command << ": command not found" << std::endl;
     cout<<"$ ";
   }
