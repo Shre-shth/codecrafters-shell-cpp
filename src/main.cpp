@@ -11,6 +11,34 @@
 using namespace std;
 namespace fs = std::filesystem;
 
+vector<string>tokenizer(const string& input){
+    vector<string>tokens;
+    string curr_token;
+    bool inQuotes=0;
+    bool has_content=0;
+
+    for(auto c:input){
+        if(c=='\''){
+            inQuotes=!inQuotes;
+            has_content=1;
+        }
+        else if(c==' ' && !inQuotes){
+            if(!curr_token.empty() || has_content){
+                tokens.push_back(curr_token);
+                curr_token.clear();
+                has_content=false;
+            }
+        }
+        else{
+            curr_token+=c;
+        }
+    }
+    if(!curr_token.empty() || has_content){
+        tokens.push_back(curr_token);
+    }
+    return tokens;
+}
+
 // Helper to find the FIRST occurrence in PATH
 string find_in_path(string command) {
     if (command.find('/') != string::npos) {
@@ -61,12 +89,8 @@ int main() {
         if (input.empty()) continue;
 
         // Parse input into tokens
-        stringstream ss(input);
-        vector<string> tokens;
-        string word;
-        while (ss >> word) {
-            tokens.push_back(word);
-        }
+        // stringstream ss(input);
+        vector<string> tokens=tokenizer(input);
 
         if (tokens.empty()) continue;
         string cmd = tokens[0];
