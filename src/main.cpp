@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <unistd.h>
 #include <sys/wait.h>
+#include <system_error>
 
 using namespace std;
 namespace fs = std::filesystem;
@@ -84,11 +85,26 @@ int main() {
             // Retrieves absolute path from the OS
             cout << fs::current_path().string() << endl;
         }
+        else if(cmd=="cd"){
+            if(tokens.size()<2) continue;
+
+            string path=tokens[1];
+            error_code ec;
+            if(fs::exists(path,ec) && fs::is_directory(path,ec)){
+                fs::current_path(path,ec);
+                if(ec){
+                    cout<<"cd: "<<path<<": No such file or directory"<<endl;
+                }
+            }
+            else{
+                cout<<"cd: "<<path<<": No such file or directory"<<endl;
+            }
+        }
         else if (cmd == "type") {
             if (tokens.size() < 2) continue;
             string target = tokens[1];
             
-            if (target == "echo" || target == "exit" || target == "type" || target == "pwd") {
+            if (target == "echo" || target == "exit" || target == "type" || target == "pwd" || target=="cd") {
                 cout << target << " is a shell builtin" << endl;
             } else {
                 string full_path = find_in_path(target);
