@@ -89,6 +89,12 @@ int main() {
             if(tokens.size()<2) continue;
 
             string path=tokens[1];
+
+            if(path=="~"){
+                char* home=getenv("HOME");
+                if(home!=nullptr)
+                    path=string(home);
+            }
             error_code ec;
             if(fs::exists(path,ec) && fs::is_directory(path,ec)){
                 fs::current_path(path,ec);
