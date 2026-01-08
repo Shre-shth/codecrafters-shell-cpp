@@ -152,7 +152,6 @@ int main() {
                     tokens.erase(tokens.begin()+i,tokens.begin()+i+2);
                     i--;
                 }
-                // break;
             }
             else if(tokens[i]=="2>"){
                 if(i+1<tokens.size()){
@@ -161,7 +160,6 @@ int main() {
                     tokens.erase(tokens.begin()+i,tokens.begin()+i+2);
                     i--;
                 }
-                // break;
             }
         }
         if (tokens.empty()) continue;
@@ -182,7 +180,7 @@ int main() {
                     continue; 
                 }
                 saved_stdout = dup(1); // Save terminal stdout
-                dup2(file_fd, 1);      // Redirect stdout to file
+                dup2(file_fd, STDOUT_FILENO);      // Redirect stdout to file
                 close(file_fd);
             }
 
@@ -192,7 +190,7 @@ int main() {
             cout << endl;
 
             if (stdout_redirect) {   //restore redirection 
-                dup2(saved_stdout, 1);
+                dup2(saved_stdout, STDOUT_FILENO);
                 close(saved_stdout);
             }
         }
