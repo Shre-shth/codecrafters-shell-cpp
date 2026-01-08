@@ -39,11 +39,11 @@ vector<string>tokenizer(const string& input){
                 inSingleQuotes=true;
                 token_started=true;
             }
-            else if('"'){
+            else if(c=='"'){
                 inDoubleQuotes=true;
                 token_started=true;
             }
-            else if(' '){
+            else if(c==' '){
                 if(curr_token.length() || token_started){
                     tokens.push_back(curr_token);
                     curr_token.clear();
