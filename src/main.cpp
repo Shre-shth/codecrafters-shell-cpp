@@ -7,6 +7,7 @@
 #include <unistd.h>
 #include <sys/wait.h>
 #include <system_error>
+#include <fcntl.h> // Required for open(), O_CREAT, etc.
 
 using namespace std;
 namespace fs = std::filesystem;
@@ -137,6 +138,21 @@ int main() {
         vector<string> tokens=tokenizer(input);
 
         if (tokens.empty()) continue;
+
+        bool redirect = false;
+        string outfile;
+
+        for(auto i=0;i<tokens.size();i++){
+            if(tokens[i]==">" || tokens[i]=="1>"){
+                if(i+1<tokens.size()){
+                    outfile=tokens[i+1];
+                    redirect=true;
+                    tokens.erase(tokens.begin()+i,tokens.begin()+i+2);
+                }
+                break;
+            }
+        }
+        if (tokens.empty()) continue;
         string cmd = tokens[0];
 
         // --- BUILTINS ---
@@ -144,10 +160,29 @@ int main() {
             break;
         } 
         else if (cmd == "echo") {
+            int saved_stdout = -1;
+            int file_fd = -1;
+            
+            if (redirect) {
+                file_fd = open(outfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+                if (file_fd < 0) {
+                    cerr << "Failed to open file" << endl;
+                    continue; 
+                }
+                saved_stdout = dup(STDOUT_FILENO); // Save terminal stdout
+                dup2(file_fd, STDOUT_FILENO);      // Redirect stdout to file
+                close(file_fd);
+            }
+
             for (size_t i = 1; i < tokens.size(); ++i) {
                 cout << tokens[i] << (i == tokens.size() - 1 ? "" : " ");
             }
             cout << endl;
+
+            if (redirect) {   //restore redirection 
+                dup2(saved_stdout, STDOUT_FILENO);
+                close(saved_stdout);
+            }
         }
         else if (cmd == "pwd") {
             // Retrieves absolute path from the OS
@@ -196,6 +231,15 @@ int main() {
                 pid_t pid = fork();
 
                 if (pid == 0) {
+                    if (redirect) {
+                        int fd = open(outfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+                        if (fd < 0) {
+                            perror("open");
+                            exit(1);
+                        }
+                        dup2(fd, STDOUT_FILENO);
+                        close(fd);
+                    }
                     // CHILD PROCESS
                     vector<char*> c_args;
                     for (auto& s : tokens) c_args.push_back(&s[0]); 
