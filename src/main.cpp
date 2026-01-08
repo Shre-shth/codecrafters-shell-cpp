@@ -139,32 +139,44 @@ int main() {
 
         if (tokens.empty()) continue;
 
-        bool redirect = false;
-        string outfile;
+        bool stdout_redirect = false;
+        string stdoutfile;
+        bool stderr_redirect=0;
+        string stderrfile;
 
         for(auto i=0;i<tokens.size();i++){
             if(tokens[i]==">" || tokens[i]=="1>"){
                 if(i+1<tokens.size()){
-                    outfile=tokens[i+1];
-                    redirect=true;
+                    stdoutfile=tokens[i+1];
+                    stdout_redirect=true;
                     tokens.erase(tokens.begin()+i,tokens.begin()+i+2);
+                    i--;
+                }
+                break;
+            }
+            else if(tokens[i]=="2>"){
+                if(i+1<input.size()){
+                    stderrfile=tokens[i+1];
+                    stderr_redirect=true;
+                    tokens.erase(tokens.begin()+i,tokens.begin()+i+2);
+                    i--;
                 }
                 break;
             }
         }
         if (tokens.empty()) continue;
-        string cmd = tokens[0];
+        string cmd=tokens[0];
 
         // --- BUILTINS ---
-        if (cmd == "exit") {
+        if (cmd=="exit") {
             break;
         } 
-        else if (cmd == "echo") {
+        else if(cmd=="echo"){
             int saved_stdout = -1;
             int file_fd = -1;
             
-            if (redirect) {
-                file_fd = open(outfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+            if (stdout_redirect) {
+                file_fd = open(stdoutfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
                 if (file_fd < 0) {
                     cerr << "Failed to open file" << endl;
                     continue; 
@@ -179,7 +191,7 @@ int main() {
             }
             cout << endl;
 
-            if (redirect) {   //restore redirection 
+            if (stdout_redirect) {   //restore redirection 
                 dup2(saved_stdout, 1);
                 close(saved_stdout);
             }
@@ -231,20 +243,31 @@ int main() {
                 pid_t pid = fork();
 
                 if (pid == 0) {
-                    if (redirect) {
-                        int fd = open(outfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
-                        if (fd < 0) {
-                            perror("open");
+                    if(stdout_redirect){
+                        int fd = open(stdoutfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+                        if(fd<0){
+                            perror("open stdout");
                             exit(1);
                         }
-                        dup2(fd, 1);
+                        dup2(fd, STDOUT_FILENO);  //// This replaces the terminal (STDOUT 1) with our file (fd).
+                        close(fd);
+                    }
+                    if(stderr_redirect){
+                        int fd=open(stderrfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+                        if(fd<0){
+                            perror("Open stderr");
+                            exit(1);
+                        }
+                        dup2(fd,STDERR_FILENO);
                         close(fd);
                     }
                     // CHILD PROCESS
                     vector<char*> c_args;
                     for (auto& s : tokens) c_args.push_back(&s[0]); 
                     c_args.push_back(nullptr);
-
+                    
+                    // The command 'execv' writes its output to FD 1. 
+                    // Since we changed FD 1 to point to the file, the output goes to the file automatically!
                     execv(full_path.c_str(), c_args.data());
                     exit(1); 
                 } 
