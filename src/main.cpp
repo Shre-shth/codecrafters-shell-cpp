@@ -155,7 +155,7 @@ int main() {
                 // break;
             }
             else if(tokens[i]=="2>"){
-                if(i+1<input.size()){
+                if(i+1<tokens.size()){
                     stderrfile=tokens[i+1];
                     stderr_redirect=true;
                     tokens.erase(tokens.begin()+i,tokens.begin()+i+2);
