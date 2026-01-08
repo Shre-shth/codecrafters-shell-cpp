@@ -56,7 +56,7 @@ vector<string>tokenizer(const string& input){
             }
         }
     }
-    if(!curr_token.empty() || token_started){
+    if(token_started){
         tokens.push_back(curr_token);
     }
     return tokens;
