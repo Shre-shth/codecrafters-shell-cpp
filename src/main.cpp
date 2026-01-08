@@ -169,8 +169,8 @@ int main() {
                     cerr << "Failed to open file" << endl;
                     continue; 
                 }
-                saved_stdout = dup(STDOUT_FILENO); // Save terminal stdout
-                dup2(file_fd, STDOUT_FILENO);      // Redirect stdout to file
+                saved_stdout = dup(1); // Save terminal stdout
+                dup2(file_fd, 1);      // Redirect stdout to file
                 close(file_fd);
             }
 
@@ -180,7 +180,7 @@ int main() {
             cout << endl;
 
             if (redirect) {   //restore redirection 
-                dup2(saved_stdout, STDOUT_FILENO);
+                dup2(saved_stdout, 1);
                 close(saved_stdout);
             }
         }
@@ -237,7 +237,7 @@ int main() {
                             perror("open");
                             exit(1);
                         }
-                        dup2(fd, STDOUT_FILENO);
+                        dup2(fd, 1);
                         close(fd);
                     }
                     // CHILD PROCESS
