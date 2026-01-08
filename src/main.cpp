@@ -17,7 +17,8 @@ vector<string>tokenizer(const string& input){
     bool inSingleQuotes=0, inDoubleQuotes=0;
     bool token_started=0;
 
-    for(auto c:input){
+    for(int i=0;i<input.size();i++){
+        char c=input[i];
         if(inSingleQuotes){
             if(c=='\''){
                 inSingleQuotes=false;
@@ -30,6 +31,18 @@ vector<string>tokenizer(const string& input){
             if(c=='"'){
                 inDoubleQuotes=false;
             }
+            else if(c=='\\'){
+                if(i+1<input.size()){
+                    char next=input[i+1];
+                    if(next=='\\' || next=='$' || next=='\n' || next=='"'){
+                        curr_token+=next;
+                        i++;
+                    }
+                    else{
+                        curr_token+=c;
+                    }
+                }
+            }            
             else{
                 curr_token+=c;
             }
@@ -38,6 +51,14 @@ vector<string>tokenizer(const string& input){
             if(c=='\''){
                 inSingleQuotes=true;
                 token_started=true;
+            }
+            else if(c=='\\'){
+                if(i+1<input.size()){
+                    char next=input[i+1];
+                    curr_token+=next;
+                    i++;
+                    token_started=true;
+                }
             }
             else if(c=='"'){
                 inDoubleQuotes=true;
@@ -127,7 +148,7 @@ int main() {
                 cout << tokens[i] << (i == tokens.size() - 1 ? "" : " ");
             }
             cout << endl;
-        } 
+        }
         else if (cmd == "pwd") {
             // Retrieves absolute path from the OS
             cout << fs::current_path().string() << endl;
