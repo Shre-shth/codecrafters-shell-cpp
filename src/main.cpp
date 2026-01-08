@@ -14,26 +14,49 @@ namespace fs = std::filesystem;
 vector<string>tokenizer(const string& input){
     vector<string>tokens;
     string curr_token;
-    bool inQuotes=0;
-    bool has_content=0;
+    bool inSingleQuotes=0, inDoubleQuotes=0;
+    bool token_started=0;
 
     for(auto c:input){
-        if(c=='\''){
-            inQuotes=!inQuotes;
-            has_content=1;
+        if(inSingleQuotes){
+            if(c=='\''){
+                inSingleQuotes=false;
+            }
+            else{
+                curr_token+=c;
+            }
         }
-        else if(c==' ' && !inQuotes){
-            if(!curr_token.empty() || has_content){
-                tokens.push_back(curr_token);
-                curr_token.clear();
-                has_content=false;
+        else if(inDoubleQuotes){
+            if(c=='"'){
+                inDoubleQuotes=false;
+            }
+            else{
+                curr_token+=c;
             }
         }
         else{
-            curr_token+=c;
+            if(c=='\''){
+                inSingleQuotes=true;
+                token_started=true;
+            }
+            else if('"'){
+                inDoubleQuotes=true;
+                token_started=true;
+            }
+            else if(' '){
+                if(curr_token.length() || token_started){
+                    tokens.push_back(curr_token);
+                    curr_token.clear();
+                    token_started=false;
+                }
+            }
+            else{
+                curr_token+=c;
+                token_started=true;
+            }
         }
     }
-    if(!curr_token.empty() || has_content){
+    if(!curr_token.empty() || token_started){
         tokens.push_back(curr_token);
     }
     return tokens;
