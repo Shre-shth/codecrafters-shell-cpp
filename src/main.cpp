@@ -152,7 +152,7 @@ int main() {
                     tokens.erase(tokens.begin()+i,tokens.begin()+i+2);
                     i--;
                 }
-                break;
+                // break;
             }
             else if(tokens[i]=="2>"){
                 if(i+1<input.size()){
@@ -161,7 +161,7 @@ int main() {
                     tokens.erase(tokens.begin()+i,tokens.begin()+i+2);
                     i--;
                 }
-                break;
+                // break;
             }
         }
         if (tokens.empty()) continue;
