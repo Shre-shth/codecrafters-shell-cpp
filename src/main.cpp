@@ -172,6 +172,7 @@ int main() {
         else if(cmd=="echo"){
             int saved_stdout = -1;
             int file_fd = -1;
+            int stderr_file=-1;
             
             if (stdout_redirect) {
                 file_fd = open(stdoutfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
@@ -179,9 +180,20 @@ int main() {
                     cerr << "Failed to open file" << endl;
                     continue; 
                 }
-                saved_stdout = dup(1); // Save terminal stdout
+                saved_stdout = dup(STDOUT_FILENO); // Save terminal stdout
                 dup2(file_fd, STDOUT_FILENO);      // Redirect stdout to file
                 close(file_fd);
+            }
+            if(stderr_redirect){
+                stderr_file=open(stderrfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+                if(stderr_file<0){
+                    cerr<<"Failed to open stderr file"<<endl;
+                    continue;
+                }
+                else{
+                    close(stderr_file);
+                }
+                
             }
 
             for (size_t i = 1; i < tokens.size(); ++i) {
