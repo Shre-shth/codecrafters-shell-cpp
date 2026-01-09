@@ -292,7 +292,7 @@ int main() {
                         close(fd);
                     }
                     if(stderr_redirect){
-                        int fd=open(stderrfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+                        int fd=open(stderrfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_APPEND, 0644);
                         if(fd<0){
                             perror("Open stderr");
                             exit(1);
@@ -301,12 +301,12 @@ int main() {
                         close(fd);
                     }
                     if(stdoutapp_redirect){
-                        int fd=open(stdoutappfile.c_str(),O_WRONLY | O_CREAT, 0644){
-                            if(fd<0){
-                                perror("open stdout append");
-                                exit(1);
-                            }
+                        int fd=open(stdoutappfile.c_str(),O_WRONLY | O_CREAT | O_APPEND, 0644);
+                        if(fd<0){
+                            perror("open stdout append");
+                            exit(1);
                         }
+                        
                         dup2(fd,STDOUT_FILENO);
                         close(fd);
                     }
