@@ -208,7 +208,7 @@ int main() {
                 
             }
             if(stdoutapp_redirect){
-                stdoutapp_file=open(stdoutappfile.c_str(), O_WRONLY | O_CREAT, 0644);
+                stdoutapp_file=open(stdoutappfile.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0644);
                 if(stdoutapp_file<0){
                     cerr<<"Failed to open the stdout append file"<<endl;
                     continue;
@@ -292,7 +292,7 @@ int main() {
                         close(fd);
                     }
                     if(stderr_redirect){
-                        int fd=open(stderrfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_APPEND, 0644);
+                        int fd=open(stderrfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC , 0644);
                         if(fd<0){
                             perror("Open stderr");
                             exit(1);
