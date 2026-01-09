@@ -126,7 +126,7 @@ int main() {
     cout << unitbuf;
     cerr << unitbuf;
 
-    while (true) {
+    while (69) {
         cout << "$ ";
 
         string input;
@@ -143,6 +143,8 @@ int main() {
         string stdoutfile;
         bool stderr_redirect=0;
         string stderrfile;
+        bool stdoutapp_redirect=0;
+        string stdoutappfile;
 
         for(auto i=0;i<tokens.size();i++){
             if(tokens[i]==">" || tokens[i]=="1>"){
@@ -161,6 +163,14 @@ int main() {
                     i--;
                 }
             }
+            else if(tokens[i]==">>" || tokens[i]=="1>>"){
+                if(i+1<tokens.size()){
+                    stdoutapp_redirect=true;
+                    stdoutappfile=tokens[i+1];
+                    tokens.erase(tokens.begin()+i,tokens.begin()+i+2);
+                    i--;
+                }
+            }
         }
         if (tokens.empty()) continue;
         string cmd=tokens[0];
@@ -173,7 +183,9 @@ int main() {
             int saved_stdout = -1;
             int file_fd = -1;
             int stderr_file=-1;
-            
+            int stdoutapp_file=-1;
+            int saved_stdoutapp=-1;
+
             if (stdout_redirect) {
                 file_fd = open(stdoutfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
                 if (file_fd < 0) {
@@ -195,6 +207,19 @@ int main() {
                 }
                 
             }
+            if(stdoutapp_redirect){
+                stdoutapp_file=open(stdoutappfile.c_str(), O_WRONLY | O_CREAT, 0644);
+                if(stdoutapp_file<0){
+                    cerr<<"Failed to open the stdout append file"<<endl;
+                    continue;
+                }
+                // else{
+                //     close(stdoutapp_file);
+                // }
+                saved_stdoutapp=dup(STDOUT_FILENO);
+                dup2(stdoutapp_file,STDOUT_FILENO);
+                close(stdoutapp_file);
+            }
 
             for (size_t i = 1; i < tokens.size(); ++i) {
                 cout << tokens[i] << (i == tokens.size() - 1 ? "" : " ");
@@ -204,6 +229,10 @@ int main() {
             if (stdout_redirect) {   //restore redirection 
                 dup2(saved_stdout, STDOUT_FILENO);
                 close(saved_stdout);
+            }
+            if(stdoutapp_redirect){
+                dup2(saved_stdoutapp,STDOUT_FILENO);
+                close(saved_stdoutapp);
             }
         }
         else if (cmd == "pwd") {
@@ -269,6 +298,16 @@ int main() {
                             exit(1);
                         }
                         dup2(fd,STDERR_FILENO);
+                        close(fd);
+                    }
+                    if(stdoutapp_redirect){
+                        int fd=open(stdoutappfile.c_str(),O_WRONLY | O_CREAT, 0644){
+                            if(fd<0){
+                                perror("open stdout append");
+                                exit(1);
+                            }
+                        }
+                        dup2(fd,STDOUT_FILENO);
                         close(fd);
                     }
                     // CHILD PROCESS
