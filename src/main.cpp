@@ -145,6 +145,8 @@ int main() {
         string stderrfile;
         bool stdoutapp_redirect=0;
         string stdoutappfile;
+        bool stderrapp_redirect=0;
+        string stderrappfile;
 
         for(auto i=0;i<tokens.size();i++){
             if(tokens[i]==">" || tokens[i]=="1>"){
@@ -171,6 +173,14 @@ int main() {
                     i--;
                 }
             }
+            else if(tokens[i]=="2>>"){
+                if(i+1<tokens.size()){
+                    stderrappfile=tokens[i+1];
+                    stderrapp_redirect=1;
+                    tokens.erase(tokens.begin()+i,tokens.begin()+i+2);
+                    i--;
+                }
+            }
         }
         if (tokens.empty()) continue;
         string cmd=tokens[0];
@@ -185,6 +195,8 @@ int main() {
             int stderr_file=-1;
             int stdoutapp_file=-1;
             int saved_stdoutapp=-1;
+            int stderrapp_file=-1;
+            int saved_stderrapp=-1;
 
             if (stdout_redirect) {
                 file_fd = open(stdoutfile.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
@@ -219,6 +231,16 @@ int main() {
                 saved_stdoutapp=dup(STDOUT_FILENO);
                 dup2(stdoutapp_file,STDOUT_FILENO);
                 close(stdoutapp_file);
+            }
+            if(stderrapp_redirect){
+                stderrapp_file=open(stderrappfile.c_str(),O_WRONLY | O_CREAT | O_APPEND, 0644);
+                if(stderrapp_file<0){
+                    cerr<<"Failed to open stderr append file"<<endl;
+                    continue;
+                }
+                else {
+                    close(stderrapp_file);
+                }
             }
 
             for (size_t i = 1; i < tokens.size(); ++i) {
@@ -308,6 +330,15 @@ int main() {
                         }
                         
                         dup2(fd,STDOUT_FILENO);
+                        close(fd);
+                    }
+                    if(stderrapp_redirect){
+                        int fd=open(stderrappfile.c_str(), O_WRONLY | O_CREAT | O_APPEND,0644);
+                        if(fd<0){
+                            perror("open stderr append");
+                            exit(1);
+                        }
+                        dup2(fd,STDERR_FILENO);
                         close(fd);
                     }
                     // CHILD PROCESS
