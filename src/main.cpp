@@ -11,6 +11,8 @@
 #include <readline/readline.h>
 #include <readline/history.h>
 #include <cstring>
+#include <set>
+#include <bits/stdc++.h>
 
 using namespace std;
 namespace fs = std::filesystem;
@@ -18,23 +20,59 @@ namespace fs = std::filesystem;
 vector<string>builtins={"echo","exit","pwd","type","cd"};
 
 // 1. Generator function: returns one match at a time
-char* command_generator(const char* text,int state) {
-    static size_t list_index,len;
+char* command_generator(const char* text, int state) {
+    static vector<string> matches;
+    static size_t match_index;
     string partial(text);
 
-    if(!state){
-        list_index=0;
-        len=partial.length();
+    if (state == 0) {
+        matches.clear();
+        match_index = 0;
+        int len = partial.length();
+
+        // 1. Check Builtins
+        for (const string& b : builtins) {
+            if (b.substr(0, len) == partial) {
+                matches.push_back(b);
+            }
+        }
+
+        // 2. Check PATH for executables
+        char* path_env = getenv("PATH");
+        if (path_env) {
+            stringstream ss(path_env);
+            string dir;
+            while (getline(ss, dir, ':')) {
+                if (dir.empty() || !fs::exists(dir)) continue;
+
+                try {
+                    for (const auto& entry : fs::directory_iterator(dir)) {
+                        string name = entry.path().filename().string();
+                        // Check if filename starts with partial AND is a regular file
+                        if (name.substr(0, len) == partial && fs::is_regular_file(entry.path())) {
+                            // Check for execution permissions
+                            auto perms = fs::status(entry.path()).permissions();
+                            if ((perms & fs::perms::owner_exec) != fs::perms::none ||
+                                (perms & fs::perms::group_exec) != fs::perms::none ||
+                                (perms & fs::perms::others_exec) != fs::perms::none) {
+                                matches.push_back(name);
+                            }
+                        }
+                    }
+                } catch (...) { /* Skip directories we can't read */ }
+            }
+        }
+
+        // 3. Clean up duplicates and sort for a better UX
+        sort(matches.begin(), matches.end());
+        matches.erase(unique(matches.begin(), matches.end()), matches.end());
     }
 
-    while(list_index<builtins.size()){
-        string candidate=builtins[list_index++];
-        // Check if the builtin starts with the partial text 'text'
-        if(candidate.substr(0,len)==partial){
-            return strdup(candidate.c_str()); // Readline will free this memory
-        }
+    if (match_index < matches.size()) {
+        return strdup(matches[match_index++].c_str());
     }
-    return NULL; 
+
+    return NULL;
 }
 
 // 2. Main completion function
@@ -160,6 +198,8 @@ int main() {
     cerr << unitbuf;
 
     rl_attempted_completion_function = my_completion;
+    // This makes readline show all matches if there's more than one
+    rl_bind_key('\t', rl_complete);
 
     while (69) {
         char* raw_input = readline("$ ");
