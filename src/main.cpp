@@ -8,9 +8,42 @@
 #include <sys/wait.h>
 #include <system_error>
 #include <fcntl.h> // Required for open(), O_CREAT, etc.
+#include <readline/readline.h>
+#include <readline/history.h>
+#include <cstring>
 
 using namespace std;
 namespace fs = std::filesystem;
+
+vector<string>builtins={"echo","exit","pwd","type","cd"};
+
+// 1. Generator function: returns one match at a time
+char* command_generator(const char* text,int state) {
+    static size_t list_index,len;
+    string partial(text);
+
+    if(!state){
+        list_index=0;
+        len=partial.length();
+    }
+
+    while(list_index<builtins.size()){
+        string candidate=builtins[list_index++];
+        // Check if the builtin starts with the partial text 'text'
+        if(candidate.substr(0,len)==partial){
+            return strdup(candidate.c_str()); // Readline will free this memory
+        }
+    }
+    return NULL; 
+}
+
+// 2. Main completion function
+char** my_completion(const char* text, int start, int end) {
+    // rl_attempted_completion_over = 1 prevents Readline from 
+    // falling back to default filename completion if we don't find a match.
+    rl_attempted_completion_over = 1;
+    return rl_completion_matches(text, command_generator);
+}
 
 vector<string>tokenizer(const string& input){
     vector<string>tokens;
