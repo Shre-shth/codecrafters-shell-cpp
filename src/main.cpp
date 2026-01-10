@@ -159,13 +159,24 @@ int main() {
     cout << unitbuf;
     cerr << unitbuf;
 
+    rl_attempted_completion_function = my_completion;
+
     while (69) {
-        cout << "$ ";
+        char* raw_input = readline("$ ");
 
-        string input;
-        if (!getline(cin, input)) break;
+        if (!raw_input) break; // Handles Ctrl+D (EOF)
+
+        string input(raw_input);
+        
+        // Add to history so UP/DOWN arrows work!
+        if (!input.empty()) {
+            add_history(raw_input);
+        }
+
+        // IMPORTANT: Free the memory allocated by readline
+        free(raw_input);
+
         if (input.empty()) continue;
-
         // Parse input into tokens
         // stringstream ss(input);
         vector<string> tokens=tokenizer(input);
