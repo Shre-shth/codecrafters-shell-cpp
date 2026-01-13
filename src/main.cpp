@@ -1,3 +1,4 @@
+#include <bits/stdc++.h>
 #include <iostream>
 #include <string>
 #include <sstream>
@@ -17,7 +18,7 @@
 using namespace std;
 namespace fs = std::filesystem;
 
-vector<string>builtins={"echo","exit","pwd","type","cd"};
+vector<string>builtins={"echo","exit","pwd","type","cd","history"};
 
 // 1. Generator function: returns one match at a time
 char* command_generator(const char* text, int state) {
@@ -370,7 +371,7 @@ int main() {
             if (tokens.size() < 2) continue;
             string target = tokens[1];
             
-            if (target == "echo" || target == "exit" || target == "type" || target == "pwd" || target=="cd") {
+            if (target == "echo" || target == "exit" || target == "type" || target == "pwd" || target=="cd" || target=="history") {
                 cout << target << " is a shell builtin" << endl;
             } else {
                 string full_path = find_in_path(target);
@@ -380,7 +381,19 @@ int main() {
                     cout << target << ": not found" << endl;
                 }
             }
-        } 
+        }
+        else if(cmd=="history"){
+            // history_base is the index of the first history element
+            // history_length is the total number of items
+            for (int i = 0; i < history_length; i++) {
+                // history_get(i + history_base) retrieves the entry
+                // The +1 in output is because history lists usually start at index 1
+                HIST_ENTRY *entry = history_get(i + history_base);
+                if (entry) {
+                    cout << setw(5) << (i + 1) << "  " << entry->line << endl;
+                }
+            }
+        }
         // --- EXTERNAL COMMANDS ---
         else {
             string full_path = find_in_path(cmd);
