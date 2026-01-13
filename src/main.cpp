@@ -15,7 +15,6 @@
 #include <set>
 #include <bits/stdc++.h>
 
-
 using namespace std;
 namespace fs = std::filesystem;
 
@@ -386,7 +385,17 @@ int main() {
         else if(cmd=="history"){
             // history_base is the index of the first history element
             // history_length is the total number of items
-            for (int i = 0; i < history_length; i++) {
+            int limit=history_length;
+            if(tokens.size()>1){
+                try{
+                    limit=stoi(tokens[1]);
+                }
+                catch(...){
+                    limit=history_length;
+                }
+            }
+            int start=max(0, history_length-limit);
+            for (int i = start; i < history_length; i++) {
                 // history_get(i + history_base) retrieves the entry
                 // The +1 in output is because history lists usually start at index 1
                 HIST_ENTRY *entry = history_get(i + history_base);
