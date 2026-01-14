@@ -387,8 +387,15 @@ int main() {
             // history_length is the total number of items
             if(tokens.size()>2 && tokens[1]=="-r"){
                 string file=tokens[2];
+                // read_history(char*) appends the file content to the current history list
                 if(read_history(file.c_str())!=0){
-                    cerr<<"history: "<<file<<";No such file or directory"<<endl;
+                    cerr<<"history: "<<file<<":No such file or directory"<<endl;
+                }
+            }
+            else if(tokens.size()>2 && tokens[1]=="-w"){
+                string file=tokens[2];
+                if(write_history(file.c_str())!=0){
+                    perror("write history error :)");
                 }
             }
             else{
@@ -402,7 +409,7 @@ int main() {
                     }
                 }
                 int start=max(0, history_length-limit);
-                for (int i = start; i < history_length; i++) {
+                for(int i = start; i < history_length; i++){
                     // history_get(i + history_base) retrieves the entry
                     // The +1 in output is because history lists usually start at index 1
                     HIST_ENTRY *entry = history_get(i + history_base);
