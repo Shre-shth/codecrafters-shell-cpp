@@ -385,22 +385,30 @@ int main() {
         else if(cmd=="history"){
             // history_base is the index of the first history element
             // history_length is the total number of items
-            int limit=history_length;
-            if(tokens.size()>1){
-                try{
-                    limit=stoi(tokens[1]);
-                }
-                catch(...){
-                    limit=history_length;
+            if(tokens.size()>2 && tokens[1]=="-r"){
+                string file=tokens[2];
+                if(read_history(file.c_str())!=0){
+                    cerr<<"history: "<<file<<";No such file or directory"<<endl;
                 }
             }
-            int start=max(0, history_length-limit);
-            for (int i = start; i < history_length; i++) {
-                // history_get(i + history_base) retrieves the entry
-                // The +1 in output is because history lists usually start at index 1
-                HIST_ENTRY *entry = history_get(i + history_base);
-                if (entry) {
-                    cout << setw(5) << (i + 1) << "  " << entry->line << endl;
+            else{
+                int limit=history_length;
+                if(tokens.size()>1){
+                    try{
+                        limit=stoi(tokens[1]);
+                    }
+                    catch(...){
+                        limit=history_length;
+                    }
+                }
+                int start=max(0, history_length-limit);
+                for (int i = start; i < history_length; i++) {
+                    // history_get(i + history_base) retrieves the entry
+                    // The +1 in output is because history lists usually start at index 1
+                    HIST_ENTRY *entry = history_get(i + history_base);
+                    if (entry) {
+                        cout << setw(5) << (i + 1) << "  " << entry->line << endl;
+                    }
                 }
             }
         }
