@@ -202,6 +202,8 @@ int main() {
     // This makes readline show all matches if there's more than one
     rl_bind_key('\t', rl_complete);
 
+    int history_synced_count = 0; // Initialize at the start of main
+
     while (69) {
         char* raw_input = readline("$ ");
 
@@ -396,6 +398,19 @@ int main() {
                 string file=tokens[2];
                 if(write_history(file.c_str())!=0){
                     perror("write history error :)");
+                }
+            }
+            else if(tokens.size()>2 && tokens[1]=="-a"){
+                string file = tokens[2];
+                // Calculate how many NEW items are in history since the last sync
+                int new_items = history_length - history_synced_count;
+                if (new_items > 0) {
+                    // append_history(n, file) appends the LAST n lines to the file
+                    if (append_history(new_items, file.c_str()) != 0) {
+                        perror("history -a");
+                    }
+                    // Update the count so we don't append these same lines again later
+                    history_synced_count = history_length;
                 }
             }
             else{
