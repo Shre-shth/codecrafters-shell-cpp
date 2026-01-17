@@ -202,7 +202,12 @@ int main() {
     // This makes readline show all matches if there's more than one
     rl_bind_key('\t', rl_complete);
 
-    int history_synced_count = 0; // Initialize at the start of main
+    char* hist_file=getenv("HISTFILE");
+    if(hist_file){
+        read_history(hist_file);
+    }
+    
+    int history_synced_count = history_length; // Initialize at the start of main
 
     while (69) {
         char* raw_input = readline("$ ");
@@ -274,6 +279,11 @@ int main() {
 
         // --- BUILTINS ---
         if (cmd=="exit") {
+            char* hist_file=getenv("HISTFILE");
+            if(hist_file){
+                write_history(hist_file);
+            }
+            
             break;
         } 
         else if(cmd=="echo"){
