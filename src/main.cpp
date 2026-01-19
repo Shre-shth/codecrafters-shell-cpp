@@ -217,6 +217,7 @@ string find_in_path(string command) {
     stringstream ss(path_env);
     string directory;
 
+    
     // Use getline with ':' to maintain the EXACT order provided by the OS
     while (getline(ss, directory, ':')) {
         if (directory.empty()) continue;
