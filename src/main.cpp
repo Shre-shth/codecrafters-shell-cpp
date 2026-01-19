@@ -20,51 +20,6 @@ namespace fs = std::filesystem;
 
 vector<string>builtins={"echo","exit","pwd","type","cd","history"};
 
-void execute_pipe(vector<string>& left_tokens, vector<string>& right_tokens) {
-    int pipefds[2];
-    if (pipe(pipefds) == -1) {
-        perror("pipe");
-        return;
-    }
-
-    pid_t pid1 = fork();
-    if (pid1 == 0) {
-        // --- CHILD 1 (LEFT COMMAND) ---
-        dup2(pipefds[1], STDOUT_FILENO); // Redirect stdout to pipe write end
-        close(pipefds[0]); // Close unused read end
-        close(pipefds[1]); // Close original write end after dup
-
-        string full_path = find_in_path(left_tokens[0]);
-        vector<char*> args;
-        for (auto& s : left_tokens) args.push_back(&s[0]);
-        args.push_back(nullptr);
-        
-        execv(full_path.c_str(), args.data());
-        exit(1);
-    }
-
-    pid_t pid2 = fork();
-    if (pid2 == 0) {
-        // --- CHILD 2 (RIGHT COMMAND) ---
-        dup2(pipefds[0], STDIN_FILENO); // Redirect stdin to pipe read end
-        close(pipefds[1]); // Close unused write end
-        close(pipefds[0]); // Close original read end after dup
-
-        string full_path = find_in_path(right_tokens[0]);
-        vector<char*> args;
-        for (auto& s : right_tokens) args.push_back(&s[0]);
-        args.push_back(nullptr);
-        
-        execv(full_path.c_str(), args.data());
-        exit(1);
-    }
-
-    // --- PARENT ---
-    close(pipefds[0]); // Parent doesn't need the pipe
-    close(pipefds[1]);
-    waitpid(pid1, nullptr, 0);
-    waitpid(pid2, nullptr, 0);
-}
 
 // 1. Generator function: returns one match at a time
 char* command_generator(const char* text, int state) {
@@ -238,6 +193,52 @@ string find_in_path(string command) {
         }
     }
     return "";
+}
+
+void execute_pipe(vector<string>& left_tokens, vector<string>& right_tokens) {
+    int pipefds[2];
+    if (pipe(pipefds) == -1) {
+        perror("pipe");
+        return;
+    }
+
+    pid_t pid1 = fork();
+    if (pid1 == 0) {
+        // --- CHILD 1 (LEFT COMMAND) ---
+        dup2(pipefds[1], STDOUT_FILENO); // Redirect stdout to pipe write end
+        close(pipefds[0]); // Close unused read end
+        close(pipefds[1]); // Close original write end after dup
+
+        string full_path = find_in_path(left_tokens[0]);
+        vector<char*> args;
+        for (auto& s : left_tokens) args.push_back(&s[0]);
+        args.push_back(nullptr);
+        
+        execv(full_path.c_str(), args.data());
+        exit(1);
+    }
+
+    pid_t pid2 = fork();
+    if (pid2 == 0) {
+        // --- CHILD 2 (RIGHT COMMAND) ---
+        dup2(pipefds[0], STDIN_FILENO); // Redirect stdin to pipe read end
+        close(pipefds[1]); // Close unused write end
+        close(pipefds[0]); // Close original read end after dup
+
+        string full_path = find_in_path(right_tokens[0]);
+        vector<char*> args;
+        for (auto& s : right_tokens) args.push_back(&s[0]);
+        args.push_back(nullptr);
+        
+        execv(full_path.c_str(), args.data());
+        exit(1);
+    }
+
+    // --- PARENT ---
+    close(pipefds[0]); // Parent doesn't need the pipe
+    close(pipefds[1]);
+    waitpid(pid1, nullptr, 0);
+    waitpid(pid2, nullptr, 0);
 }
 
 int main() {
