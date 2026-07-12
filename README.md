@@ -1,4 +1,4 @@
-```markdown
+
 # Custom POSIX Shell
 
 A lightweight, custom command-line interpreter built from scratch to dive deep into operating system concepts, process creation, and low-level system calls. This project implements a fully functional interactive REPL (Read-Eval-Print Loop) that handles command parsing, built-in operations, environment path resolution, and I/O redirection.
