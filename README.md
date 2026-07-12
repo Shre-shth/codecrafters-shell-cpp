@@ -1,42 +1,46 @@
-```markdown
-# Custom POSIX Shell
-
+Custom POSIX Shell
 A lightweight, custom command-line interpreter built from scratch to dive deep into operating system concepts, process creation, and low-level system calls. This project implements a fully functional interactive REPL (Read-Eval-Print Loop) that handles command parsing, built-in operations, environment path resolution, and I/O redirection.
 
----
+🚀 Features
+Interactive REPL: A continuous loop that prints a prompt, reads user input, parses commands, and executes them.
 
-## 🚀 Features
+Built-in Commands: Native support for standard shell builtins:
 
-*   **Interactive REPL:** A continuous loop that prints a prompt, reads user input, parses commands, and executes them.
-*   **Built-in Commands:** Native support for standard shell builtins:
-    *   `exit`: Safely terminates the shell session (supports exit codes).
-    *   `echo`: Prints text arguments to the terminal, respecting whitespaces and quotes.
-    *   `type`: Identifies whether a command is a shell builtin or an external executable located in the system `PATH`.
-    *   **Directory Navigation:** Full support for `pwd` (Print Working Directory) and `cd` (Change Directory, including relative paths, absolute paths, and `~` home directory expansion).
-*   **External Command Execution:** Searches, locates, and runs external binaries across the system by dynamically parsing the `PATH` environment variable.
-*   **Advanced Argument Parsing:** 
-    *   Handles single quotes (`'...'`) and double quotes (`"..."`) to preserve spaces.
-    *   Supports backslash (`\`) escaping for special characters inside and outside quotes.
-*   **Stream Redirection:** Directs output streams seamlessly to files:
-    *   `>` or `1>`: Redirect standard output (`stdout`), overwriting the file.
-    *   `>>` or `1>>`: Append standard output to a file.
-    *   `2>`: Redirect standard error (`stderr`), overwriting the file.
-    *   `2>>`: Append standard error to a file.
+exit: Safely terminates the shell session (supports exit codes).
 
----
+echo: Prints text arguments to the terminal, respecting whitespaces and quotes.
 
-## 🛠️ Getting Started
+type: Identifies whether a command is a shell builtin or an external executable located in the system PATH.
 
-### Prerequisites
+Directory Navigation: Full support for pwd (Print Working Directory) and cd (Change Directory, including relative paths, absolute paths, and ~ home directory expansion).
 
-Ensure you have a modern C++ compiler (`g++` or `clang++`) and `make` installed on your Linux/Unix machine. 
+External Command Execution: Searches, locates, and runs external binaries across the system by dynamically parsing the PATH environment variable.
+
+Advanced Argument Parsing:
+
+Handles single quotes ('...') and double quotes ("...") to preserve spaces.
+
+Supports backslash (\) escaping for special characters inside and outside quotes.
+
+Stream Redirection: Directs output streams seamlessly to files:
+
+> or 1>: Redirect standard output (stdout), overwriting the file.
+
+>> or 1>>: Append standard output to a file.
+
+2>: Redirect standard error (stderr), overwriting the file.
+
+2>>: Append standard error to a file.
+
+🛠️ Getting Started
+Prerequisites
+Ensure you have a modern C++ compiler (g++ or clang++) and make installed on your Linux/Unix machine.
 
 On Ubuntu/Debian:
-```bash
+
+Bash
 sudo apt update
 sudo apt install build-essential
-
-```
 
 ### Installation & Compilation
 
