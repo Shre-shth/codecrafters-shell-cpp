@@ -1,70 +1,67 @@
-Custom POSIX Shell
+```markdown
+# Custom POSIX Shell
+
 A lightweight, custom command-line interpreter built from scratch to dive deep into operating system concepts, process creation, and low-level system calls. This project implements a fully functional interactive REPL (Read-Eval-Print Loop) that handles command parsing, built-in operations, environment path resolution, and I/O redirection.
 
-🚀 Features
-Interactive REPL: A continuous loop that prints a prompt, reads user input, parses commands, and executes them.
+---
 
-Built-in Commands: Native support for standard shell builtins:
+## 🚀 Features
 
-exit: Safely terminates the shell session (supports exit codes).
+*   **Interactive REPL:** A continuous loop that prints a prompt, reads user input, parses commands, and executes them.
+*   **Built-in Commands:** Native support for standard shell builtins:
+    *   `exit`: Safely terminates the shell session (supports exit codes).
+    *   `echo`: Prints text arguments to the terminal, respecting whitespaces and quotes.
+    *   `type`: Identifies whether a command is a shell builtin or an external executable located in the system `PATH`.
+    *   **Directory Navigation:** Full support for `pwd` (Print Working Directory) and `cd` (Change Directory, including relative paths, absolute paths, and `~` home directory expansion).
+*   **External Command Execution:** Searches, locates, and runs external binaries across the system by dynamically parsing the `PATH` environment variable.
+*   **Advanced Argument Parsing:** 
+    *   Handles single quotes (`'...'`) and double quotes (`"..."`) to preserve spaces.
+    *   Supports backslash (`\`) escaping for special characters inside and outside quotes.
+*   **Stream Redirection:** Directs output streams seamlessly to files:
+    *   `>` or `1>`: Redirect standard output (`stdout`), overwriting the file.
+    *   `>>` or `1>>`: Append standard output to a file.
+    *   `2>`: Redirect standard error (`stderr`), overwriting the file.
+    *   `2>>`: Append standard error to a file.
 
-echo: Prints text arguments to the terminal, respecting whitespaces and quotes.
+---
 
-type: Identifies whether a command is a shell builtin or an external executable located in the system PATH.
+## 🛠️ Getting Started
 
-Directory Navigation: Full support for pwd (Print Working Directory) and cd (Change Directory, including relative paths, absolute paths, and ~ home directory expansion).
+### Prerequisites
 
-External Command Execution: Searches, locates, and runs external binaries across the system by dynamically parsing the PATH environment variable.
-
-Advanced Argument Parsing:
-
-Handles single quotes ('...') and double quotes ("...") to preserve spaces.
-
-Supports backslash (\) escaping for special characters inside and outside quotes.
-
-Stream Redirection: Directs output streams seamlessly to files:
-
-> or 1>: Redirect standard output (stdout), overwriting the file.
-
->> or 1>>: Append standard output to a file.
-
-2>: Redirect standard error (stderr), overwriting the file.
-
-2>>: Append standard error to a file.
-
-🛠️ Getting Started
-Prerequisites
-Ensure you have a modern C++ compiler (g++ or clang++) and make installed on your Linux/Unix machine.
+Ensure you have a modern C++ compiler (`g++` or `clang++`) and `make` installed on your Linux/Unix machine. 
 
 On Ubuntu/Debian:
-
-Bash
+```bash
 sudo apt update
 sudo apt install build-essential
 
+```
+
 ### Installation & Compilation
 
-Clone this repository to your local machine:
-
+1. Clone this repository to your local machine:
 ```bash
 git clone [https://github.com/yourusername/custom-shell.git](https://github.com/yourusername/custom-shell.git)
 cd custom-shell
 
 ```
 
-Compile the source code:
 
+2. Compile the source code:
 ```bash
 g++ -std=c++17 src/main.cpp -o your_shell
 
 ```
 
-Run the shell:
 
+3. Run the shell:
 ```bash
 ./your_shell
 
 ```
+
+
 
 ---
 
